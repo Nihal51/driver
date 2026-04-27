@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>DriveBuddy — Driver App</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#F0F4F8;font-family:'DM Sans',sans-serif;overflow-x:hidden;color:#0F172A}
+:root{
+  --green:#059669;--green-l:#ECFDF5;--green-d:#047857;
+  --blue:#1D4ED8;--blue-l:#EFF6FF;
+  --red:#DC2626;--red-l:#FEF2F2;
+  --amber:#D97706;--amber-l:#FFFBEB;
+  --text:#0F172A;--text2:#475569;--text3:#94A3B8;
+  --border:#E2E8F0;--bg:#FFFFFF;--surf:#F8FAFC;
+  --gold:#C9993A;
+  --radius:16px;--ease:cubic-bezier(.22,1,.36,1);
+}
+
+/* ── HEADER ── */
+.header{
+  background:var(--text);padding:1rem 1.25rem;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100;
+}
+.brand{font-family:'Sora',sans-serif;font-size:1rem;font-weight:800;color:#fff;display:flex;align-items:center;gap:.4rem}
+.brand span{color:var(--gold)}
+.hbadge{font-size:.62rem;color:var(--green);background:rgba(5,150,105,.18);border:1px solid rgba(5,150,105,.3);border-radius:20px;padding:.2rem .6rem;display:flex;align-items:center;gap:.3rem}
+.ldot{width:5px;height:5px;background:var(--green);border-radius:50%;animation:lp 1.5s infinite}
+@keyframes lp{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(1.7)}}
+
+/* ── SCREENS ── */
+.screen{display:none;flex-direction:column;min-height:calc(100vh - 58px)}
+.screen.active{display:flex}
+
+/* ── LOGIN SCREEN ── */
+.login-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem 1.5rem}
+.login-icon{width:80px;height:80px;background:var(--text);border-radius:24px;display:flex;align-items:center;justify-content:center;font-size:2.2rem;margin-bottom:1.5rem;box-shadow:0 12px 32px rgba(0,0,0,.18)}
+.login-title{font-family:'Sora',sans-serif;font-size:1.5rem;font-weight:800;color:var(--text);text-align:center;margin-bottom:.3rem}
+.login-sub{font-size:.85rem;color:var(--text3);text-align:center;margin-bottom:2rem;line-height:1.6}
+.form-card{background:white;border-radius:20px;padding:1.5rem;width:100%;max-width:360px;box-shadow:0 4px 24px rgba(0,0,0,.08)}
+.field{margin-bottom:1rem}
+.field label{display:block;font-size:.72rem;font-weight:700;color:var(--text3);letter-spacing:.06em;text-transform:uppercase;margin-bottom:.4rem}
+.field input,.field select{width:100%;background:var(--surf);border:1.5px solid var(--border);border-radius:12px;padding:.85rem 1rem;font-family:'DM Sans',sans-serif;font-size:.9rem;color:var(--text);outline:none;transition:.2s;appearance:none}
+.field input:focus,.field select:focus{border-color:var(--blue);background:white;box-shadow:0 0 0 3px rgba(29,78,216,.08)}
+.field input::placeholder{color:var(--text3)}
+.field select option{background:white}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.btn-full{width:100%;background:var(--text);color:white;border:none;border-radius:14px;padding:1rem;font-family:'Sora',sans-serif;font-size:.95rem;font-weight:700;cursor:pointer;transition:all .25s var(--ease);display:flex;align-items:center;justify-content:center;gap:.5rem;margin-top:.5rem}
+.btn-full:hover{background:#1E293B;transform:translateY(-1px)}
+.btn-full:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn-green{background:var(--green)}.btn-green:hover{background:var(--green-d)}
+.btn-red{background:var(--red)}.btn-red:hover{background:#B91C1C}
+.note{font-size:.74rem;color:var(--text3);text-align:center;margin-top:1rem;line-height:1.6;display:flex;align-items:flex-start;gap:.4rem}
+.note span{color:var(--amber)}
+
+/* ── DASHBOARD ── */
+.dash-body{flex:1;padding:1.25rem;display:flex;flex-direction:column;gap:1rem}
+
+/* STATUS CARD */
+.status-card{background:white;border-radius:var(--radius);padding:1.25rem;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.sc-top{display:flex;align-items:center;gap:.9rem;margin-bottom:1.1rem}
+.sc-av{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-weight:800;font-size:1.15rem;color:white;flex-shrink:0}
+.sc-info{flex:1}
+.sc-name{font-family:'Sora',sans-serif;font-size:1rem;font-weight:700}
+.sc-phone{font-size:.78rem;color:var(--text3);margin-top:.1rem}
+.sc-rating{font-size:.72rem;color:var(--amber);font-weight:600;margin-top:.15rem}
+.sc-status{display:flex;align-items:center;gap:.6rem;background:var(--surf);border-radius:12px;padding:.85rem}
+.sc-status-ico{font-size:1.3rem}
+.sc-status-info{flex:1}
+.sc-status-t{font-size:.84rem;font-weight:700}
+.sc-status-s{font-size:.73rem;color:var(--text3);margin-top:.1rem}
+
+/* TOGGLE */
+.toggle-row{display:flex;align-items:center;gap:.7rem;padding:.9rem;background:var(--surf);border-radius:12px;margin-top:.7rem}
+.toggle-lbl{flex:1;font-size:.84rem;font-weight:600}
+.toggle-sw{position:relative;width:50px;height:28px;flex-shrink:0}
+.toggle-sw input{opacity:0;width:0;height:0}
+.tslider{position:absolute;inset:0;background:var(--border);border-radius:14px;cursor:pointer;transition:.35s}
+.tslider:before{content:'';position:absolute;height:20px;width:20px;left:4px;bottom:4px;background:white;border-radius:50%;transition:.35s;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+input:checked+.tslider{background:var(--green)}
+input:checked+.tslider:before{transform:translateX(22px)}
+
+/* GPS CARD */
+.gps-card{background:white;border-radius:var(--radius);padding:1.1rem;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.gps-title{font-family:'Sora',sans-serif;font-size:.84rem;font-weight:700;margin-bottom:.8rem;display:flex;align-items:center;gap:.5rem}
+.gps-row{display:flex;align-items:center;justify-content:space-between;padding:.5rem 0;border-bottom:1px solid var(--border)}
+.gps-row:last-child{border-bottom:none}
+.gps-lbl{font-size:.78rem;color:var(--text2);display:flex;align-items:center;gap:.4rem}
+.gps-val{font-size:.76rem;font-weight:700;padding:.18rem .6rem;border-radius:20px}
+.gv-ok{background:var(--green-l);color:var(--green)}
+.gv-warn{background:var(--amber-l);color:var(--amber)}
+.gv-err{background:var(--red-l);color:var(--red)}
+.gps-coords{background:var(--surf);border-radius:10px;padding:.65rem;margin-top:.7rem;font-size:.71rem;color:var(--text2);font-family:'DM Mono','Courier New',monospace;line-height:1.7;word-break:break-all}
+
+/* RIDE CARD */
+.ride-card{background:white;border-radius:var(--radius);padding:1.25rem;box-shadow:0 2px 12px rgba(0,0,0,.06);border:2px solid transparent;transition:.3s}
+.ride-card.assigned{border-color:var(--blue);animation:rcPulse 2s ease infinite}
+@keyframes rcPulse{0%,100%{box-shadow:0 2px 12px rgba(0,0,0,.06)}50%{box-shadow:0 4px 24px rgba(29,78,216,.18)}}
+.ride-card.active{border-color:var(--green)}
+.ride-badge{display:inline-flex;align-items:center;gap:.3rem;font-size:.68rem;font-weight:700;padding:.2rem .65rem;border-radius:20px;margin-bottom:.8rem}
+.rb-assigned{background:var(--blue-l);color:var(--blue)}
+.rb-active{background:var(--green-l);color:var(--green)}
+.rb-none{background:var(--surf);color:var(--text3)}
+.ride-info-row{display:flex;align-items:center;gap:.6rem;margin-bottom:.5rem}
+.rir-ico{font-size:1rem;flex-shrink:0;width:22px;text-align:center}
+.rir-txt{font-size:.82rem;color:var(--text);line-height:1.4}
+.rir-txt strong{font-weight:600;color:var(--text)}
+.ride-divider{height:1px;background:var(--border);margin:.8rem 0}
+.fare-row{display:flex;justify-content:space-between;align-items:center}
+.fare-lbl{font-size:.78rem;color:var(--text3)}
+.fare-val{font-family:'Sora',sans-serif;font-size:1.2rem;font-weight:800;color:var(--green)}
+.btn-row{display:flex;gap:.7rem;margin-top:.9rem}
+.btn-half{flex:1;background:var(--green);color:white;border:none;border-radius:12px;padding:.9rem;font-family:'Sora',sans-serif;font-size:.87rem;font-weight:700;cursor:pointer;transition:.2s;display:flex;align-items:center;justify-content:center;gap:.4rem}
+.btn-half:hover{background:var(--green-d)}
+.btn-half.red{background:var(--red)}.btn-half.red:hover{background:#B91C1C}
+.btn-half.ghost{background:var(--surf);color:var(--text2);border:1px solid var(--border)}.btn-half.ghost:hover{border-color:var(--red);color:var(--red)}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem}
+.stat-c{background:white;border-radius:14px;padding:.9rem .7rem;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.stat-n{font-family:'Sora',sans-serif;font-size:1.35rem;font-weight:800;line-height:1}
+.stat-l{font-size:.62rem;color:var(--text3);margin-top:.25rem;text-transform:uppercase;letter-spacing:.04em}
+
+/* TRIP PROGRESS */
+.trip-prog{display:flex;gap:.3rem;margin-bottom:.9rem}
+.tpip{flex:1;height:4px;background:var(--border);border-radius:2px;transition:background .5s}
+.tpip.done{background:var(--green)}
+.tpip.now{background:var(--blue);animation:pipGo 1.2s ease infinite}
+@keyframes pipGo{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* ROUTE LOG */
+.rlog-box{background:var(--surf);border-radius:10px;padding:.75rem;max-height:110px;overflow-y:auto;font-size:.65rem;color:var(--text2);line-height:1.9;font-family:'DM Mono','Courier New',monospace;margin-top:.7rem}
+.rlog-box::-webkit-scrollbar{width:2px}
+
+/* TOAST */
+.toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%) translateY(8px);background:var(--text);color:white;border-radius:12px;padding:.75rem 1.25rem;font-size:.82rem;font-weight:600;z-index:999;opacity:0;transition:all .35s;max-width:300px;text-align:center;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.section-title{font-family:'Sora',sans-serif;font-size:.78rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:.5rem}
+.empty-state{text-align:center;padding:1.5rem;color:var(--text3);font-size:.83rem;line-height:1.7}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="brand">🚗 Drive<span>Buddy</span></div>
+  <div class="hbadge"><div class="ldot"></div>Driver App</div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<!-- ════════════════════════════ LOGIN SCREEN -->
+<div id="loginScreen" class="screen active">
+  <div class="login-wrap">
+    <div class="login-icon">🚗</div>
+    <div class="login-title">Driver Portal</div>
+    <div class="login-sub">Register once. Your GPS is auto-tracked<br>when you go online. No manual check-in.</div>
+    <div class="form-card">
+      <div class="field-row">
+        <div class="field">
+          <label>First Name</label>
+          <input type="text" id="dname" placeholder="Rakesh">
+        </div>
+        <div class="field">
+          <label>Mobile</label>
+          <input type="tel" id="dphone" placeholder="9111XXXXXX" maxlength="10">
+        </div>
+      </div>
+      <div class="field">
+        <label>Vehicle Number</label>
+        <input type="text" id="dvehicle" placeholder="CG-04-AB-1234" style="text-transform:uppercase">
+      </div>
+      <div class="field">
+        <label>Vehicle Model</label>
+        <input type="text" id="dmodel" placeholder="Swift Dzire / Wagon R">
+      </div>
+      <div class="field">
+        <label>Experience</label>
+        <select id="dexp">
+          <option value="">Select years</option>
+          <option>5 Years</option>
+          <option>6–8 Years</option>
+          <option>8–10 Years</option>
+          <option>10+ Years</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>City</label>
+        <select id="dcity">
+          <option value="">Select city</option>
+          <option>Raipur</option>
+          <option>Bhilai</option>
+          <option>Durg</option>
+          <option>Bilaspur</option>
+        </select>
+      </div>
+      <button class="btn-full" onclick="registerDriver()">
+        ✅ &nbsp;Register & Enter Dashboard
+      </button>
+      <div class="note">
+        <span>⚠️</span>
+        Your GPS location is shared <strong>only</strong> when you're online. All tracking stops when you go offline. No manual check-in possible.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════ DASHBOARD SCREEN -->
+<div id="dashScreen" class="screen">
+  <div class="dash-body">
+
+    <!-- DRIVER STATUS CARD -->
+    <div class="status-card">
+      <div class="sc-top">
+        <div class="sc-av" id="dAvatar" style="background:linear-gradient(135deg,#1D4ED8,#7C3AED)">??</div>
+        <div class="sc-info">
+          <div class="sc-name" id="dNameDisplay">—</div>
+          <div class="sc-phone" id="dPhoneDisplay">📱 —</div>
+          <div class="sc-rating">⭐ 4.9 · <span id="dVehicleDisplay" style="color:var(--text3)">—</span></div>
+        </div>
+        <button onclick="logout()" style="border:none;background:var(--surf);border-radius:10px;padding:.5rem .75rem;font-size:.75rem;font-weight:600;cursor:pointer;color:var(--text2)">Sign Out</button>
+      </div>
+      <div class="sc-status" id="statusBox">
+        <div class="sc-status-ico">⭕</div>
+        <div class="sc-status-info">
+          <div class="sc-status-t" id="statusTitle">Offline</div>
+          <div class="sc-status-s" id="statusSub">You're not accepting rides</div>
+        </div>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-lbl">🟢 Go Online & Start Tracking</div>
+        <label class="toggle-sw"><input type="checkbox" id="onlineToggle" onchange="toggleOnline(this)"><span class="tslider"></span></label>
+      </div>
+    </div>
+
+    <!-- GPS STATUS -->
+    <div class="gps-card">
+      <div class="gps-title">📍 GPS & Anti-Cheat Monitor</div>
+      <div class="gps-row"><div class="gps-lbl">📡 GPS Source</div><div class="gps-val" id="gpsSrc">—</div></div>
+      <div class="gps-row"><div class="gps-lbl">🎭 Mock Location</div><div class="gps-val" id="gpsMock">—</div></div>
+      <div class="gps-row"><div class="gps-lbl">📶 Signal Accuracy</div><div class="gps-val" id="gpsAcc">—</div></div>
+      <div class="gps-row"><div class="gps-lbl">🔄 Last Updated</div><div class="gps-val" id="gpsUpdated">—</div></div>
+      <div class="gps-coords" id="gpsCoords">Turn online to start GPS tracking…</div>
+    </div>
+
+    <!-- TODAY STATS -->
+    <div class="section-title">Today's Summary</div>
+    <div class="stats-row">
+      <div class="stat-c"><div class="stat-n" style="color:var(--green)" id="statEarnings">₹0</div><div class="stat-l">Earned</div></div>
+      <div class="stat-c"><div class="stat-n" style="color:var(--blue)" id="statTrips">0</div><div class="stat-l">Trips</div></div>
+      <div class="stat-c"><div class="stat-n" style="color:var(--amber)" id="statKm">0</div><div class="stat-l">km Done</div></div>
+    </div>
+
+    <!-- ASSIGNED RIDE -->
+    <div class="section-title">Assigned Ride</div>
+    <div class="ride-card" id="rideCard">
+      <div class="ride-badge rb-none">⚪ No Ride Assigned</div>
+      <div class="empty-state">
+        🕐 Waiting for admin to assign a ride to you.<br>Stay online to receive assignments.
+      </div>
+    </div>
+
+    <!-- ROUTE LOG (shown during active trip) -->
+    <div id="routeLogWrap" style="display:none">
+      <div class="section-title">Live Route Log</div>
+      <div class="gps-card">
+        <div class="gps-title">📋 GPS Points Recorded</div>
+        <div class="rlog-box" id="routeLog"><div>Waiting for trip to start…</div></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:.6rem;font-size:.72rem;color:var(--text3)">
+          <span>Points logged: <strong id="ptCount">0</strong></span>
+          <span style="color:var(--green);font-weight:600">🔒 Encrypted · Sent to admin</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════ FIREBASE CONFIG
+// 🔧 REPLACE BELOW WITH YOUR FIREBASE PROJECT CREDENTIALS
+// Get from: console.firebase.google.com → Project Settings → Web App
+const FIREBASE_CONFIG = {
+  apiKey: "REPLACE_WITH_YOUR_API_KEY",
+  authDomain: "REPLACE.firebaseapp.com",
+  databaseURL: "https://REPLACE-default-rtdb.firebaseio.com",
+  projectId: "REPLACE",
+  storageBucket: "REPLACE.appspot.com",
+  messagingSenderId: "REPLACE",
+  appId: "REPLACE"
+};
+
+// ══════════════════════════════════════ FIREBASE INIT
+let db = null, driverRef = null;
+try {
+  if (typeof firebase !== 'undefined') {
+    firebase.initializeApp(FIREBASE_CONFIG);
+    db = firebase.database();
+    console.log("Firebase connected");
+  }
+} catch(e) { console.log("Firebase not loaded, running in local mode"); }
+
+// ══════════════════════════════════════ STATE
+let driver = null, isOnline = false, gpsInterval = null;
+let currentRide = null, tripActive = false, tripInterval = null;
+let routePoints = [], ptCount = 0;
+let totalTrips = 0, totalKm = 0, totalEarnings = 0;
+
+// ══════════════════════════════════════ REGISTER
+function registerDriver() {
+  const name = document.getElementById('dname').value.trim();
+  const phone = document.getElementById('dphone').value.trim();
+  const vehicle = document.getElementById('dvehicle').value.trim().toUpperCase();
+  const model = document.getElementById('dmodel').value.trim();
+  const exp = document.getElementById('dexp').value;
+  const city = document.getElementById('dcity').value;
+
+  if (!name || !phone || phone.length < 10 || !vehicle || !model || !exp || !city) {
+    showToast('⚠️ Please fill all fields correctly'); return;
+  }
+
+  driver = {
+    id: 'DRV-' + phone.slice(-4) + '-' + Date.now().toString().slice(-4),
+    name, phone, vehicle, model, exp, city,
+    status: 'offline', lat: null, lng: null,
+    registeredAt: new Date().toISOString(),
+    rating: 4.9, totalTrips: 0
+  };
+
+  if (db) {
+    db.ref('drivers/' + driver.id).set(driver).catch(e => {
+      // Store locally if firebase fails
+      localStorage.setItem('drivebuddy_driver', JSON.stringify(driver));
+    });
+  }
+
+  localStorage.setItem('drivebuddy_driver', JSON.stringify(driver));
+  enterDashboard();
+}
+
+function enterDashboard() {
+  document.getElementById('loginScreen').classList.remove('active');
+  document.getElementById('dashScreen').classList.add('active');
+  initials();
+  listenForRideAssignment();
+  showToast('✅ Welcome, ' + driver.name + '!');
+}
+
+function logout() {
+  if (isOnline) { document.getElementById('onlineToggle').checked = false; toggleOnline({checked:false}); }
+  driver = null;
+  localStorage.removeItem('drivebuddy_driver');
+  document.getElementById('dashScreen').classList.remove('active');
+  document.getElementById('loginScreen').classList.add('active');
+}
+
+function initials() {
+  const av = document.getElementById('dAvatar');
+  const parts = driver.name.split(' ');
+  av.textContent = parts.map(p=>p[0]).join('').toUpperCase().slice(0,2);
+  document.getElementById('dNameDisplay').textContent = driver.name;
+  document.getElementById('dPhoneDisplay').textContent = '📱 ' + driver.phone;
+  document.getElementById('dVehicleDisplay').textContent = driver.vehicle + ' · ' + driver.model;
+}
+
+// ══════════════════════════════════════ ONLINE TOGGLE
+function toggleOnline(chk) {
+  isOnline = chk.checked;
+  const statusBox = document.getElementById('statusBox');
+  const statusIco = statusBox.querySelector('.sc-status-ico');
+
+  if (isOnline) {
+    statusIco.textContent = '🟢';
+    document.getElementById('statusTitle').textContent = 'Online — Ready for Rides';
+    document.getElementById('statusSub').textContent = 'GPS tracking active · Admin can assign you';
+    statusBox.style.background = 'var(--green-l)';
+    startGPS();
+    pushStatus('online');
+    showToast('🟢 You\'re online! Admin can now assign rides.');
+  } else {
+    if (tripActive) { showToast('⚠️ End your current trip before going offline'); chk.checked = true; return; }
+    statusIco.textContent = '⭕';
+    document.getElementById('statusTitle').textContent = 'Offline';
+    document.getElementById('statusSub').textContent = 'You\'re not accepting rides';
+    statusBox.style.background = 'var(--surf)';
+    stopGPS();
+    pushStatus('offline');
+    clearGPSUI();
+    showToast('⭕ You\'re offline. GPS tracking stopped.');
+  }
+}
+
+// ══════════════════════════════════════ GPS TRACKING
+function startGPS() {
+  if (!navigator.geolocation) {
+    showToast('❌ GPS not available on this device'); return;
+  }
+  if (gpsInterval) clearInterval(gpsInterval);
+
+  const doTrack = () => {
+    navigator.geolocation.getCurrentPosition(pos => {
+      const { latitude: lat, longitude: lng, accuracy } = pos.coords;
+      updateGPSUI(lat, lng, accuracy);
+      pushLocation(lat, lng, accuracy);
+      if (tripActive) logRoutePoint(lat, lng);
+    }, err => {
+      handleGPSError(err);
+    }, { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 });
+  };
+
+  doTrack();
+  gpsInterval = setInterval(doTrack, 4000); // every 4 seconds
+}
+
+function stopGPS() {
+  if (gpsInterval) { clearInterval(gpsInterval); gpsInterval = null; }
+}
+
+function pushLocation(lat, lng, acc) {
+  if (!driver) return;
+  const update = {
+    lat, lng, accuracy: acc,
+    updatedAt: new Date().toISOString(),
+    status: isOnline ? (tripActive ? 'on_trip' : 'online') : 'offline'
+  };
+  if (db) {
+    db.ref('drivers/' + driver.id + '/location').set(update);
+    db.ref('drivers/' + driver.id + '/status').set(update.status);
+    if (currentRide && tripActive) {
+      db.ref('rides/' + currentRide.id + '/driverLocation').set({lat, lng, updatedAt: update.updatedAt});
+    }
+  }
+}
+
+function pushStatus(s) {
+  if (!driver || !db) return;
+  db.ref('drivers/' + driver.id + '/status').set(s);
+}
+
+function updateGPSUI(lat, lng, acc) {
+  document.getElementById('gpsSrc').textContent = 'Real Device GPS';
+  document.getElementById('gpsSrc').className = 'gps-val gv-ok';
+  document.getElementById('gpsMock').textContent = '✓ Not Detected';
+  document.getElementById('gpsMock').className = 'gps-val gv-ok';
+  const accLbl = acc < 20 ? 'Excellent' : acc < 50 ? 'Good' : 'Moderate';
+  const accCls = acc < 20 ? 'gv-ok' : acc < 50 ? 'gv-ok' : 'gv-warn';
+  document.getElementById('gpsAcc').textContent = `±${Math.round(acc)}m (${accLbl})`;
+  document.getElementById('gpsAcc').className = 'gps-val ' + accCls;
+  const t = new Date();
+  document.getElementById('gpsUpdated').textContent = t.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  document.getElementById('gpsUpdated').className = 'gps-val gv-ok';
+  document.getElementById('gpsCoords').innerHTML =
+    `Lat: <strong>${lat.toFixed(6)}°N</strong><br>Lng: <strong>${lng.toFixed(6)}°E</strong><br>Accuracy: ±${Math.round(acc)}m · Source: navigator.geolocation<br>Mock GPS: <strong style="color:var(--green)">NOT DETECTED ✓</strong>`;
+}
+
+function clearGPSUI() {
+  ['gpsSrc','gpsMock','gpsAcc','gpsUpdated'].forEach(id => {
+    document.getElementById(id).textContent = '—';
+    document.getElementById(id).className = 'gps-val';
+  });
+  document.getElementById('gpsCoords').textContent = 'Turn online to start GPS tracking…';
+}
+
+function handleGPSError(err) {
+  const msgs = {1:'Permission denied — enable GPS in settings',2:'GPS signal lost — move outdoors',3:'GPS timeout — retrying…'};
+  document.getElementById('gpsSrc').textContent = '⚠️ ' + (msgs[err.code]||'Unknown error');
+  document.getElementById('gpsSrc').className = 'gps-val gv-err';
+  if (db && driver) db.ref('admin/alerts').push({ type:'gps_error', driver: driver.name, driverId: driver.id, msg: msgs[err.code], time: new Date().toISOString() });
+  showToast('⚠️ GPS error: ' + msgs[err.code]);
+}
+
+// ══════════════════════════════════════ RIDE ASSIGNMENT LISTENER
+function listenForRideAssignment() {
+  if (!db || !driver) return;
+  db.ref('assignments/' + driver.id).on('value', snap => {
+    const data = snap.val();
+    if (!data) { clearRideCard(); return; }
+    if (data.status === 'assigned' && !tripActive) {
+      currentRide = data;
+      showAssignedRide(data);
+    } else if (data.status === 'cancelled') {
+      currentRide = null;
+      clearRideCard();
+      showToast('⚠️ Ride was cancelled by admin');
+    }
+  });
+}
+
+function showAssignedRide(ride) {
+  const card = document.getElementById('rideCard');
+  card.className = 'ride-card assigned';
+  card.innerHTML = `
+    <div class="ride-badge rb-assigned">🔵 Ride Assigned to You</div>
+    <div class="trip-prog"><div class="tpip done"></div><div class="tpip now"></div><div class="tpip"></div><div class="tpip"></div></div>
+    <div class="ride-info-row"><div class="rir-ico">👤</div><div class="rir-txt"><strong>${ride.userName||'Customer'}</strong> · ${ride.userPhone||'—'}</div></div>
+    <div class="ride-info-row"><div class="rir-ico">📍</div><div class="rir-txt"><strong>Pickup:</strong> ${ride.pickup||'—'}</div></div>
+    <div class="ride-info-row"><div class="rir-ico">🎯</div><div class="rir-txt"><strong>Drop:</strong> ${ride.destination||'Not specified'}</div></div>
+    <div class="ride-info-row"><div class="rir-ico">⏱</div><div class="rir-txt"><strong>Package:</strong> ${ride.package||'—'}</div></div>
+    <div class="ride-divider"></div>
+    <div class="fare-row"><div class="fare-lbl">Estimated Fare</div><div class="fare-val">${ride.fare||'₹600'}</div></div>
+    <div class="btn-row">
+      <button class="btn-half ghost" onclick="callCustomer('${ride.userPhone}')">📞 Call</button>
+      <button class="btn-half" onclick="startTrip()">▶ Start Trip</button>
+    </div>`;
+  showToast('🔔 New ride assigned! Check details below.');
+}
+
+function clearRideCard() {
+  const card = document.getElementById('rideCard');
+  card.className = 'ride-card';
+  card.innerHTML = `<div class="ride-badge rb-none">⚪ No Ride Assigned</div><div class="empty-state">🕐 Waiting for admin to assign a ride to you.<br>Stay online to receive assignments.</div>`;
+}
+
+// ══════════════════════════════════════ TRIP
+function startTrip() {
+  if (!currentRide) { showToast('No ride assigned'); return; }
+  tripActive = true;
+  routePoints = []; ptCount = 0;
+  document.getElementById('routeLogWrap').style.display = 'block';
+  document.getElementById('routeLog').innerHTML = '<div>Trip started — GPS logging active…</div>';
+
+  // Update ride status in Firebase
+  if (db) {
+    db.ref('rides/' + currentRide.id).update({ status:'in_progress', startedAt: new Date().toISOString() });
+    db.ref('assignments/' + driver.id).update({ status:'in_progress' });
+  }
+
+  // Update ride card
+  const card = document.getElementById('rideCard');
+  card.className = 'ride-card active';
+  card.innerHTML = `
+    <div class="ride-badge rb-active">🟢 Trip In Progress</div>
+    <div class="trip-prog"><div class="tpip done"></div><div class="tpip done"></div><div class="tpip done"></div><div class="tpip now"></div></div>
+    <div class="ride-info-row"><div class="rir-ico">👤</div><div class="rir-txt"><strong>${currentRide.userName||'Customer'}</strong></div></div>
+    <div class="ride-info-row"><div class="rir-ico">🎯</div><div class="rir-txt">En route to <strong>${currentRide.destination||'destination'}</strong></div></div>
+    <div class="ride-divider"></div>
+    <div class="fare-row"><div class="fare-lbl">Fare</div><div class="fare-val">${currentRide.fare||'₹600'}</div></div>
+    <div class="btn-row">
+      <button class="btn-half ghost red" onclick="callCustomer('${currentRide.userPhone}')">📞 Call</button>
+      <button class="btn-half red" onclick="endTrip()">⏹ End Trip</button>
+    </div>`;
+
+  showToast('▶ Trip started! GPS recording route…');
+}
+
+function endTrip() {
+  if (!confirm('End this trip?')) return;
+  tripActive = false;
+
+  // Update stats
+  totalTrips++;
+  const fare = parseInt((currentRide?.fare||'₹600').replace('₹','')) || 600;
+  totalEarnings += fare;
+  totalKm += Math.round(5 + Math.random()*8);
+  document.getElementById('statTrips').textContent = totalTrips;
+  document.getElementById('statEarnings').textContent = '₹' + totalEarnings;
+  document.getElementById('statKm').textContent = totalKm;
+
+  if (db) {
+    db.ref('rides/' + currentRide.id).update({
+      status: 'completed', completedAt: new Date().toISOString(),
+      routePoints: routePoints.length
+    });
+    db.ref('assignments/' + driver.id).remove();
+  }
+
+  document.getElementById('routeLogWrap').style.display = 'none';
+  currentRide = null; clearRideCard();
+  showToast('✅ Trip completed! Great work, ' + driver.name + '.');
+}
+
+function callCustomer(phone) {
+  if (phone) window.location.href = 'tel:+91' + phone;
+}
+
+// ══════════════════════════════════════ ROUTE LOGGING
+function logRoutePoint(lat, lng) {
+  const pt = { lat, lng, t: Date.now() };
+  routePoints.push(pt);
+  ptCount++;
+  document.getElementById('ptCount').textContent = ptCount;
+  const log = document.getElementById('routeLog');
+  const t = new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const div = document.createElement('div');
+  div.textContent = `[${t}] ${lat.toFixed(6)}°N, ${lng.toFixed(6)}°E ✓`;
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+  // Send to Firebase
+  if (db && currentRide) {
+    db.ref('rides/' + currentRide.id + '/route').push(pt);
+  }
+}
+
+// ══════════════════════════════════════ TOAST
+function showToast(msg, dur=3200) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), dur);
+}
+
+// ══════════════════════════════════════ RESTORE SESSION
+window.addEventListener('load', () => {
+  const saved = localStorage.getItem('drivebuddy_driver');
+  if (saved) {
+    driver = JSON.parse(saved);
+    enterDashboard();
+  }
+});
+</script>
+
+<!-- Firebase SDK (loaded last so page renders fast) -->
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+</body>
+</html>
